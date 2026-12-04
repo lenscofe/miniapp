@@ -9,9 +9,10 @@ RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-# Defaults are the AletCloud app-hosting addresses, so the image is correct even where the
-# host doesn't pass build args. Override them with --build-arg (or build env) for a custom domain.
-ARG VITE_API_URL=https://lenscofe-api.app.aletcloud.com
+# Defaults are the live AletCloud addresses. AletCloud builds this Dockerfile but does NOT pass
+# app variables as build args, so these defaults are what production gets: change them here
+# (and redeploy) when an address changes, e.g. for a custom domain.
+ARG VITE_API_URL=https://lenscofe.app.aletcloud.com
 ARG VITE_WEB_URL=https://lenscofeweb.app.aletcloud.com
 ARG VITE_TELEGRAM_BOT_USERNAME=lens_coffee_bot
 ENV VITE_API_URL=$VITE_API_URL \
@@ -24,7 +25,7 @@ RUN npm run build
 # ── Serve: static files from Caddy. ──
 FROM caddy:2-alpine
 
-ARG VITE_API_URL=https://lenscofe-api.app.aletcloud.com
+ARG VITE_API_URL=https://lenscofe.app.aletcloud.com
 # Origins allowed by the Content-Security-Policy. Both can be overridden at runtime with -e.
 #   CSP_CONNECT_SRC: the API (defaults to the URL the bundle was built against).
 #   CSP_IMG_SRC:     where product photos live (the S3/R2 public bucket host), space-separated.
