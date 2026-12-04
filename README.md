@@ -188,3 +188,7 @@ bot's menu button), and that the bot's menu button in BotFather points to the sa
 1. `npm ci`, `npm run check`, `npm run build`, with gzipped bundle sizes posted to the job summary.
 2. A Docker image build, then a smoke test of the running container: health check, SPA fallback and
    CSP header.
+
+### Without Docker (`npm start`)
+
+Hosts that build with buildpacks (AletCloud app hosting) run `npm run build` then `npm start`. `npm start` runs `server.mjs`, a dependency-free Node server with the same behaviour as the Caddyfile: it listens on `$PORT`, falls back to `index.html` for client routes, caches `/assets/*` for a year, and sends the same security headers. The `VITE_*` variables must be set when the app is built, and also at runtime, where the server uses `VITE_API_URL` in the Content-Security-Policy.
