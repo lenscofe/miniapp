@@ -1,0 +1,17 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+coverage
+
+# Environment: only the example is committed
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+npm-debug.log*

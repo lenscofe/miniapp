@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VITE_API_URL: https://api.lenscoffee.et
+  VITE_WEB_URL: https://lenscoffee.et
+  VITE_TELEGRAM_BOT_USERNAME: lens_coffee_bot
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Typecheck, lint, format, test
+        run: npm run check
+      - name: Build
+        run: npm run build
+      - name: Bundle size
+        run: |
+          echo "### Bundle" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          find dist/assets -type f -exec sh -c 'printf "%8s gz  %s\n" "$(gzip -9c "$1" | wc -c)" "$1"' _ {} \; >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: lens-miniapp:ci
+          build-args: |
+            VITE_API_URL=${{ env.VITE_API_URL }}
+            VITE_WEB_URL=${{ env.VITE_WEB_URL }}
+            VITE_TELEGRAM_BOT_USERNAME=${{ env.VITE_TELEGRAM_BOT_USERNAME }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test
+        run: |
+          docker run -d --name app -p 8080:80 -e CSP_IMG_SRC=https://media.lenscoffee.et lens-miniapp:ci
+          for i in $(seq 1 20); do curl -fsS http://localhost:8080/healthz && break; sleep 0.5; done
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fsS -o /dev/null http://localhost:8080/some/deep/link
+          curl -fsSI http://localhost:8080/ | grep -qi 'content-security-policy:.*frame-ancestors'
+          docker rm -f app
