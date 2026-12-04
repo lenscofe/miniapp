@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cn } from "../lib/cn";
 import { isLightColor } from "../lib/color";
-import { Glyph } from "./Glyph";
+import { Wordmark } from "./Glyph";
 
 /** Product photo, or a drawn LENS pouch in the coffee's colour when there is none (or it fails). */
 export function BagArt({
@@ -47,8 +47,7 @@ export function BagArt({
     >
       <span className="absolute inset-x-0 top-0 h-[8%] border-b border-dashed border-current/30" />
       <span className="absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.08)_45%,transparent_60%)]" />
-      <Glyph className="w-[22%]" />
-      <span className="mt-[6%] text-[clamp(8px,1.6cqw,11px)] font-semibold tracking-[0.32em]">LENS</span>
+      <Wordmark className="mt-[6%] text-[clamp(18px,6cqw,30px)]" />
       <span className="mt-auto text-[clamp(14px,4cqw,26px)] font-bold tracking-[-0.04em]">{name}.</span>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CatalogProduct, MiniAppSettings } from "../api/types";
 import { BagArt, ProductThumb } from "../components/BagArt";
-import { Glyph } from "../components/Glyph";
+import { Wordmark } from "../components/Glyph";
 import { QuantityStepper } from "../components/QuantityStepper";
 import { Skeleton } from "../components/Skeleton";
 import { cart, useCart } from "../lib/cart";
@@ -87,7 +87,7 @@ export function ShopView({
 function ShopHeader({ onOpenOrders }: { onOpenOrders?: () => void }) {
   return (
     <div className="flex min-h-9 items-center justify-between px-1">
-      <Glyph className="h-6 w-[22px] text-mist" title="LENS" />
+      <Wordmark className="text-[17px] text-mist" title="LENS" />
       {onOpenOrders && (
         <button type="button" onClick={onOpenOrders} className="-mr-1 min-h-9 px-1 text-[17px] text-accent">
           My orders
