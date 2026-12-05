@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { placeOrder } from "../api/client";
 import { ApiError, errorMessage } from "../api/errors";
-import type { Fulfillment, MiniAppSettings, PlacedOrder } from "../api/types";
+import type { CatalogProduct, Fulfillment, MiniAppSettings, PlacedOrder } from "../api/types";
+import { ProductThumb } from "../components/BagArt";
 import { QuantityStepper } from "../components/QuantityStepper";
 import { StatusAction, StatusScreen } from "../components/StatusScreen";
 import { useBackButton } from "../hooks/useBackButton";
@@ -25,12 +26,15 @@ interface Form {
 }
 
 export function BagView({
+  products,
   settings,
   telegramName,
   onBack,
   onPlaced,
   onStaleCatalog,
 }: {
+  /** Live catalogue, for each coffee's current photo. */
+  products: CatalogProduct[];
   settings: MiniAppSettings;
   /** From the verified Telegram user, used to prefill the name. */
   telegramName: string;
@@ -57,6 +61,7 @@ export function BagView({
   const formRef = useRef<HTMLFormElement>(null);
 
   const totals = quote(subtotalCents, fulfillment, settings);
+  const photoBySlug = new Map(products.map((p) => [p.slug, p.imageUrl]));
 
   // Move focus to the first field the API rejected.
   useEffect(() => {
@@ -151,8 +156,9 @@ export function BagView({
 
       <ul className="divide-y divide-charcoal overflow-hidden rounded-[20px] bg-surface">
         {lines.map((l) => (
-          <li key={l.variantId} className="flex items-center justify-between gap-3 px-4 py-3.5">
-            <span className="min-w-0 text-[17px]">
+          <li key={l.variantId} className="flex items-center gap-3 px-4 py-3.5">
+            <ProductThumb imageUrl={photoBySlug.get(l.productSlug) ?? null} bagColor={l.bagColor} />
+            <span className="min-w-0 flex-1 text-[17px]">
               {l.productName} <span className="text-[13px] text-ash">{formatGrams(l.sizeGrams)}</span>
               <span className="block text-[13px] text-ash">{formatEtb(l.priceCents * l.quantity)}</span>
             </span>

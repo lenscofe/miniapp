@@ -142,6 +142,7 @@ function Storefront({ initData }: { initData: string }) {
     case "bag":
       return (
         <BagView
+          products={products ?? []}
           settings={settings}
           telegramName={telegramUserName(initData)}
           onBack={toShop}
