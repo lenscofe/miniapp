@@ -12,8 +12,8 @@ COPY . .
 # Defaults are the live AletCloud addresses. AletCloud builds this Dockerfile but does NOT pass
 # app variables as build args, so these defaults are what production gets: change them here
 # (and redeploy) when an address changes, e.g. for a custom domain.
-ARG VITE_API_URL=https://lenscofe.app.aletcloud.com
-ARG VITE_WEB_URL=https://lenscofeweb.app.aletcloud.com
+ARG VITE_API_URL=https://api.lenscofe.com
+ARG VITE_WEB_URL=https://lenscofe.com
 ARG VITE_TELEGRAM_BOT_USERNAME=lens_coffee_bot
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_WEB_URL=$VITE_WEB_URL \
@@ -25,7 +25,7 @@ RUN npm run build
 # ── Serve: static files from Caddy. ──
 FROM caddy:2-alpine
 
-ARG VITE_API_URL=https://lenscofe.app.aletcloud.com
+ARG VITE_API_URL=https://api.lenscofe.com
 # Origins allowed by the Content-Security-Policy. Both can be overridden at runtime with -e.
 #   CSP_CONNECT_SRC: the API (defaults to the URL the bundle was built against).
 #   CSP_IMG_SRC:     where product photos live (the S3/R2 public bucket host), space-separated.
